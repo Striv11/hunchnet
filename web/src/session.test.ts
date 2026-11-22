@@ -65,3 +65,22 @@ describe("plot", () => {
     expect(describeSurprise([1.234], 6)).toMatch(/1 notes? so far.*1\.23.*1\.79/);
   });
 });
+
+describe("baseline overlay", () => {
+  it("tracks n-gram surprise aligned with history, caps, and resets", () => {
+    const s = new Session(() => fake(), 3);
+    for (const x of [0, 1, 2, 0]) s.push(x);
+    expect(s.baseline).toHaveLength(s.history.length);
+    expect(s.baseline).toHaveLength(3);
+    s.newSequence();
+    expect(s.baseline).toHaveLength(0);
+    expect(s.push(1)).toBe(1);
+    expect(s.baseline[0]).toBeCloseTo(Math.log(3), 6);
+  });
+
+  it("draws the baseline curve only when given one", () => {
+    expect(surpriseSvg([1, 2], 3)).not.toContain("baseline");
+    expect(surpriseSvg([1, 2], 3, {}, [1, 1])).toContain('class="baseline"');
+    expect(describeSurprise([1], 3, [0.5])).toContain("0.50");
+  });
+});

@@ -21,8 +21,8 @@ function render(s: Session, labels: readonly string[]) {
   $("empty").textContent = labels === NOTES ? NOTES_EMPTY : TEXT_EMPTY;
   $("probs").innerHTML = rows.join("");
   const values = s.history.map((x) => x.surprise);
-  $("plot").innerHTML = surpriseSvg(values, s.vocab);
-  $("plot").setAttribute("aria-label", describeSurprise(values, s.vocab));
+  $("plot").innerHTML = surpriseSvg(values, s.vocab, {}, s.baseline);
+  $("plot").setAttribute("aria-label", describeSurprise(values, s.vocab, s.baseline));
 }
 
 async function main() {

@@ -56,7 +56,7 @@ textarea{font:inherit;max-width:100%}main{max-width:44rem}.controls{display:flex
 <div id="probs" class="bars" role="list" aria-label="Predicted probability of each next note"></div>
 <h3>Surprise over time</h3>
 <svg id="plot" viewBox="0 0 600 160" role="img" aria-label="Surprise over time"></svg>
-<p id="plot-desc">The dashed line is the surprise of a uniform guess; the curve falling below it means the model is learning.</p>
+<p id="plot-desc">The dashed line is the surprise of a uniform guess; the solid curve is hunchnet and the dotted curve is an order-2 n-gram baseline. A curve falling below the dashed line means learning.</p>
 </section>
 </main>
 <script type="module" src="./src/main.ts"></script>

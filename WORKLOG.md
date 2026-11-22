@@ -43,3 +43,9 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Learned: my first test (a fixed-length "ab" repeat) was useless, since neither model can count the block length, so closing-symbol surprise was ~5 nats for both. Random filler plus a "." cue isolates the memory question.
 - Not done: the UI baseline-overlay chart, the wasm export of the hierarchy, and weight save/load. Day 5 stays open.
 - Next: export `HierModel` over the C ABI, overlay n-gram surprise in the plot, then save/load.
+
+## 2026-11-22 (Day 5, part 2)
+- Plot now overlays an order-2 n-gram baseline (dotted) on the hunchnet curve. `web/src/baseline.ts` is a small TS port of `baseline.rs`, owned by `Session` so it stays aligned with the capped history and resets with "New sequence". Chose a TS port over a new wasm export: it is 30 lines and keeps the C ABI unchanged; the Rust baseline remains the tested reference.
+- Screen-reader description also mentions the baseline's latest surprise. Tests cover the n-gram, alignment/capping/reset in `Session`, and the SVG output with and without a baseline.
+- Learned: the wasm-dependent vitest files need the `wasm32` target, which this environment lacks, so I ran the pure tests and `tsc --noEmit` only; CI runs the full set. The DOM wiring is still unverified until Day 6 e2e.
+- Day 5 still open: wasm export of `HierModel` and weight save/load. Next: those, then Day 6.

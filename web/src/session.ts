@@ -1,3 +1,5 @@
+import { NGram } from "./baseline";
+
 /** Session state for the live view: the symbol stream and surprise history. */
 
 /** The slice of `Model` the session needs (lets tests use a fake). */
@@ -16,6 +18,8 @@ export interface Step {
 
 export class Session {
   private steps: Step[] = [];
+  private base: number[] = [];
+  private ngram: NGram;
   private model: Learner;
 
   /** `fresh` builds a new untrained model; used by `newSequence`. */
@@ -25,6 +29,7 @@ export class Session {
     private readonly maxSteps = 500,
   ) {
     this.model = fresh();
+    this.ngram = new NGram(this.model.vocab);
   }
 
   get vocab(): number {
@@ -35,6 +40,11 @@ export class Session {
     return this.steps;
   }
 
+  /** Order-2 n-gram surprise for each kept step, aligned with `history`. */
+  get baseline(): readonly number[] {
+    return this.base;
+  }
+
   get isEmpty(): boolean {
     return this.steps.length === 0;
   }
@@ -43,7 +53,11 @@ export class Session {
   push(sym: number): number {
     const surprise = this.model.observe(sym);
     this.steps.push({ sym, surprise });
-    if (this.steps.length > this.maxSteps) this.steps.shift();
+    this.base.push(this.ngram.observe(sym));
+    if (this.steps.length > this.maxSteps) {
+      this.steps.shift();
+      this.base.shift();
+    }
     return surprise;
   }
 
@@ -67,5 +81,7 @@ export class Session {
   newSequence(): void {
     this.model = this.fresh();
     this.steps = [];
+    this.base = [];
+    this.ngram = new NGram(this.model.vocab);
   }
 }

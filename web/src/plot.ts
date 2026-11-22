@@ -28,23 +28,31 @@ export function surpriseSvg(
   values: readonly number[],
   vocab: number,
   opts: PlotOptions = {},
+  baseline: readonly number[] = [],
 ): string {
   const width = opts.width ?? 600;
   const height = opts.height ?? 160;
   const uniform = Math.log(vocab);
-  const yMax = opts.yMax ?? Math.max(uniform, ...values) * 1.05;
+  const yMax = opts.yMax ?? Math.max(uniform, ...values, ...baseline) * 1.05;
   const [[, refY]] = plotPoints([uniform], { width, height, yMax });
   const ref = `<line x1="0" x2="${width}" y1="${refY}" y2="${refY}" stroke="currentColor" stroke-dasharray="4 4" opacity=".4"/>`;
   if (values.length === 0) return ref;
+  const base =
+    baseline.length === 0
+      ? ""
+      : `<polyline points="${plotPoints(baseline, { width, height, yMax })
+          .map(([x, y]) => `${x},${y}`)
+          .join(" ")}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3" opacity=".8" class="baseline"/>`;
   const pts = plotPoints(values, { width, height, yMax })
     .map(([x, y]) => `${x},${y}`)
     .join(" ");
-  return `${ref}<polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
+  return `${ref}${base}<polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
 }
 
 /** Text summary for screen readers. */
-export function describeSurprise(values: readonly number[], vocab: number): string {
+export function describeSurprise(values: readonly number[], vocab: number, baseline: readonly number[] = []): string {
   if (values.length === 0) return "No surprise recorded yet.";
   const last = values[values.length - 1];
-  return `${values.length} notes so far. Latest surprise ${last.toFixed(2)} nats; a uniform guess would be ${Math.log(vocab).toFixed(2)}.`;
+  const b = baseline.length ? ` The order-2 n-gram baseline's latest surprise is ${baseline[baseline.length - 1].toFixed(2)}.` : "";
+  return `${values.length} notes so far. Latest surprise ${last.toFixed(2)} nats; a uniform guess would be ${Math.log(vocab).toFixed(2)}.${b}`;
 }
